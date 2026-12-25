@@ -21,6 +21,25 @@ services:
       - ${REPOS_DIR}:/projects/repos
       - ${MISC_DIR}:/projects/misc
 
+    # Lets the container (and the bridge below) reach services on the host.
+    # Built in on Docker Desktop; needed explicitly on Linux/VPS.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
     # Calculated by setup.sh: 40% of CPU cores, 20% of system memory
     cpus: ${PAPERCLIP_CPUS}
     mem_limit: ${PAPERCLIP_MEM}
+
+  # Makes http://localhost:8080 inside Paperclip reach your local model server.
+  # Paperclip's "Local endpoint" connection only accepts localhost/127.0.0.1,
+  # but inside the container "localhost" is the container itself. This sidecar
+  # shares Paperclip's network and forwards port 8080 to the real server.
+  # Point it elsewhere with LOCAL_MODEL_TARGET=host:port (e.g. on a VPS).
+  model-bridge:
+    image: alpine/socat
+    container_name: paperclip-model-bridge
+    restart: unless-stopped
+    network_mode: "service:paperclip"
+    depends_on:
+      - paperclip
+    command: TCP-LISTEN:8080,fork,reuseaddr TCP:${LOCAL_MODEL_TARGET:-host.docker.internal:8080}

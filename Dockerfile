@@ -7,7 +7,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates curl \
  && rm -rf /var/lib/apt/lists/* \
  # Refresh the agent CLIs to their latest versions at build time
- && npm install -g @anthropic-ai/claude-code@latest @openai/codex@latest \
+ && npm install -g @anthropic-ai/claude-code@2.1.300 @openai/codex@latest \
  && npm cache clean --force
 
 # Mounted project folders are owned by your laptop user; let git work in them
